@@ -184,3 +184,19 @@ test("plain-text mail folds the standard signature separator with CRLF line endi
     rest: "-- \nExample Team",
   });
 });
+
+test("formatAddr escapes backslashes so parseAddrs keeps the recipient list intact", () => {
+  const header = [
+    formatAddr({ name: "Foo, Bar \\", email: "a@example.com" }),
+    formatAddr({ name: "A\\B, C", email: "c@example.com" }),
+    formatAddr({ name: "Jane", email: "jane@example.com" }),
+  ].join(", ");
+  assert.deepEqual(parseAddrs(header), [
+    { name: "Foo, Bar \\", email: "a@example.com" },
+    { name: "A\\B, C", email: "c@example.com" },
+    { name: "Jane", email: "jane@example.com" },
+  ]);
+  assert.deepEqual(parseAddrs(formatAddr({ name: "Foo\\Bar", email: "fb@example.com" })), [
+    { name: "Foo\\Bar", email: "fb@example.com" },
+  ]);
+});
